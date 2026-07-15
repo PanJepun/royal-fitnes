@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Royal Fitness CMS</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#00FFC6;--dark:#0A0A0A;--gray:#1A1A1A;}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins', sans-serif;scroll-behavior:smooth;}
+body{background:var(--dark);color:white;}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 80px;position:fixed;width:100%;background:rgba(10,10,10,0.95);z-index:99;}
+.logo{font-size:24px;font-weight:800;}.logo span{color:var(--primary);}
+nav ul{display:flex;gap:30px;list-style:none;}nav ul li a{color:white;text-decoration:none;font-weight:500;}
+.btn-join{padding:10px 25px;border:2px solid var(--primary);background:transparent;color:var(--primary);border-radius:8px;cursor:pointer;font-weight:600;}
+.btn-primary{background:var(--primary);color:var(--dark);padding:12px 25px;border:none;border-radius:10px;font-weight:700;cursor:pointer;}
+
+/* HERO SLIDER BARU */
+.hero-slider{position:relative;width:100%;height:100vh;overflow:hidden;}
+.slide{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;transition:opacity 1s ease;}
+.slide.active{opacity:1;}
+.slide img{width:100%;height:100%;object-fit:cover;filter:brightness(0.5);}
+.slide-text{position:absolute;top:50%;left:80px;transform:translateY(-50%);z-index:2;}
+.slide-text h1{font-size:55px;line-height:1.2;}.slide-text h1 span{color:var(--primary);}
+
+.section-title{text-align:center;font-size:45px;margin:80px 0 40px;}
+.section-title span{background:blue;padding:0 10px;color:white;}
+#services,#about,#review{padding:100px 80px;background:var(--gray);}
+#pricing{padding:100px 80px;}
+.services-grid,.pricing-grid,.review-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;}
+.service-card,.pricing-card,.review-card{background:#222;border:2px solid #333;border-radius:15px;padding:20px;transition:0.3s;}
+.service-card:hover,.pricing-card:hover{border-color:var(--primary);transform:translateY(-5px);}
+.service-card img{width:100%;height:220px;object-fit:cover;border-radius:10px;}
+.price{color:var(--primary);font-size:32px;font-weight:800;}
+.about-box{display:flex;gap:50px;align-items:center;}
+.about-box img{width:500px;border-radius:15px;object-fit:cover;height:350px;}
+
+/* DASHBOARD */
+#dashboard{padding:120px 80px;}
+.sidebar-dash{display:flex;gap:15px;margin-bottom:30px;flex-wrap:wrap;}
+.sidebar-dash button{padding:12px 20px;background:var(--gray);border:1px solid #444;color:white;border-radius:8px;cursor:pointer;}
+.sidebar-dash button.active{background:var(--primary);color:var(--dark);}
+.form-box{background:var(--gray);padding:25px;border-radius:15px;margin-top:20px;max-width:600px;}
+.form-box input,.form-box textarea{width:100%;padding:12px;margin:8px 0;background:#222;border:1px solid #444;border-radius:8px;color:white;}
+.form-box textarea{height:100px;}
+.preview{max-width:150px;margin-top:10px;border-radius:8px;border:2px solid var(--primary);display:none;}
+table{width:100%;background:#111;border-radius:10px;margin-top:20px;border-collapse: collapse;}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #333;}
+.btn-del{background:red;color:white;border:none;padding:8px 12px;border-radius:5px;cursor:pointer;}
+.btn-edit{background:orange;color:white;border:none;padding:8px 12px;border-radius:5px;cursor:pointer;}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);justify-content:center;align-items:center;z-index:999;}
+.login-box{background:var(--gray);padding:40px;border-radius:15px;width:350px;text-align:center;border:1px solid var(--primary);}
+.login-box input{width:100%;padding:12px;margin:8px 0;background:#222;border:1px solid #444;border-radius:8px;color:white;}
+.hidden{display:none;}
+</style>
+</head>
+<body>
+
+<nav id="navbar">
+  <div class="logo">Royal <span>Fitness</span></div>
+  <ul>
+    <li><a href="#landing">Home</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About Us</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <button class="btn-join" onclick="openLogin()">Admin Login</button>
+</nav>
+
+<!-- HERO SLIDER OTOMATIS DARI DATA SERVICE -->
+<div id="landing">
+  <div class="hero-slider" id="heroSlider"></div>
+</div>
+
+<section id="services"><h2 class="section-title"><span>Our</span> Services</h2><div class="services-grid" id="servicesList"></div></section>
+
+<section id="about"><h2 class="section-title"><span id="aboutTitle1">About</span> <span id="aboutTitle2">Us</span></h2><div class="about-box"><img id="aboutImage"><div><h2 id="aboutJudul"></h2><p id="aboutDeskripsi"></p></div></div></section>
+
+<section id="pricing"><h2 class="section-title">Our <span>Plans</span></h2><div class="pricing-grid" id="pricingList"></div></section>
+
+<!-- LOGIN -->
+<div id="loginModal" class="modal"><div class="login-box"><h2>Login Admin</h2><input id="user" placeholder="Username"><input id="pass" type="password" placeholder="Password"><button onclick="login()" class="btn-primary" style="width:100%">LOGIN</button><p style="margin-top:10px">admin / admin</p></div></div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+  <h1>Dashboard Admin</h1>
+  <div class="sidebar-dash">
+    <button onclick="showDash('dash')" class="active">📊 Dashboard</button>
+    <button onclick="showDash('kelolaService')">⚙️ Services</button>
+    <button onclick="showDash('kelolaAbout')">📄 About Us</button>
+    <button onclick="showDash('kelolaPricing')">💰 Pricing</button>
+  </div>
+  <div id="dash"><h2>Selamat Datang Admin</h2><p>Silahkan kelola website dari menu di atas</p></div>
+
+  <!-- KELOLA SERVICE -->
+  <div id="kelolaService" class="hidden">
+    <h2>Kelola Services</h2>
+    <div class="form-box">
+      <h3 id="formTitleService">Tambah Service</h3>
+      <input id="idEditService" type="hidden">
+      <input id="namaService" placeholder="Nama Service">
+      <input type="file" id="gambarUploadService" accept="image/*">
+      <img id="previewService" class="preview">
+      <button class="btn-primary" onclick="simpanService()">SIMPAN</button>
+    </div>
+    <table><thead><tr><th>Gambar</th><th>Nama</th><th>Aksi</th></tr></thead><tbody id="tabelService"></tbody></table>
+  </div>
+
+  <!-- KELOLA ABOUT -->
+  <div id="kelolaAbout" class="hidden">
+    <h2>Kelola About Us</h2>
+    <div class="form-box">
+      <input id="aboutTitle1Input" placeholder="Judul 1 ex: About">
+      <input id="aboutTitle2Input" placeholder="Judul 2 ex: Us">
+      <input id="aboutJudulInput" placeholder="Sub Judul ex: Royal Fitness">
+      <textarea id="aboutDeskInput" placeholder="Deskripsi"></textarea>
+      <input type="file" id="gambarUploadAbout" accept="image/*">
+      <img id="previewAbout" class="preview">
+      <button class="btn-primary" onclick="simpanAbout()">UPDATE ABOUT</button>
+    </div>
+  </div>
+
+  <!-- KELOLA PRICING -->
+  <div id="kelolaPricing" class="hidden">
+    <h2>Kelola Pricing</h2>
+    <div class="form-box">
+      <h3 id="formTitlePricing">Tambah Paket</h3>
+      <input id="idEditPricing" type="hidden">
+      <input id="namaPaket" placeholder="Nama Paket ex: PRO">
+      <input id="hargaPaket" placeholder="Harga ex: 1500000">
+      <textarea id="fiturPaket" placeholder="Fitur, pisahkan dengan koma. ex: Pro Gym,Personal Trainer"></textarea>
+      <button class="btn-primary" onclick="simpanPricing()">SIMPAN PAKET</button>
+    </div>
+    <table><thead><tr><th>Nama Paket</th><th>Harga</th><th>Fitur</th><th>Aksi</th></tr></thead><tbody id="tabelPricing"></tbody></table>
+  </div>
+  <button onclick="logout()" class="btn-primary" style="margin-top:30px;background:red">Logout</button>
+</div>
+
+<script>
+// DATA
+let services = JSON.parse(localStorage.getItem('services')) || [];
+let pricing = JSON.parse(localStorage.getItem('pricing')) || [];
+let about = JSON.parse(localStorage.getItem('about')) || {title1:"About",title2:"Us",judul:"Royal Fitness",deskripsi:"Gym premium dengan fasilitas terlengkap.",gambar:"https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=2070"};
+
+let tempImageService = "", tempImageAbout = "";
+let editIndexService = -1, editIndexPricing = -1;
+let currentHeroSlide = 0;
+
+window.onload = () => {
+  loadHeroSlider(); // load slider di halaman depan
+  loadServices();
+  loadAbout();
+  loadPricing();
+  setInterval(nextHeroSlide, 4000); // ganti slide tiap 4 detik
+}
+
+// UPLOAD
+document.getElementById('gambarUploadService').onchange = e => { let f=e.target.files[0]; if(f){ let r=new FileReader(); r.onload=ev=>{tempImageService=ev.target.result; previewService.src=tempImageService; previewService.style.display='block';}; r.readAsDataURL(f);}}
+document.getElementById('gambarUploadAbout').onchange = e => { let f=e.target.files[0]; if(f){ let r=new FileReader(); r.onload=ev=>{tempImageAbout=ev.target.result; previewAbout.src=tempImageAbout; previewAbout.style.display='block';}; r.readAsDataURL(f);}}
+
+// HERO SLIDER - AMBIL DARI DATA SERVICE
+function loadHeroSlider(){
+  let hero = document.getElementById('heroSlider');
+  if(services.length == 0){
+    hero.innerHTML = `<div class="slide active"><img src="https://images.unsplash.com/photo-1534258936925-c58bed479fcb?q=80&w=1887"><div class="slide-text"><h1>Build Your <br><span>Dream Physique</span></h1></div></div>`;
+    return;
+  }
+  hero.innerHTML = services.map((s,i)=>`
+    <div class="slide ${i==0?'active':''}">
+      <img src="${s.gambar}">
+      <div class="slide-text"><h1>${s.nama}<br><span>Royal Fitness</span></h1></div>
+    </div>
+  `).join('');
+}
+function nextHeroSlide(){
+  let slides = document.querySelectorAll('.slide');
+  if(slides.length <= 1) return;
+  slides[currentHeroSlide].classList.remove('active');
+  currentHeroSlide = (currentHeroSlide + 1) % slides.length;
+  slides[currentHeroSlide].classList.add('active');
+}
+
+// SERVICE
+function simpanService(){
+  let nama=namaService.value.trim(); if(!nama||!tempImageService){alert('Lengkapi data');return;}
+  if(editIndexService>=0) services[editIndexService]={nama,gambar:tempImageService}; else services.push({nama,gambar:tempImageService});
+  localStorage.setItem('services',JSON.stringify(services)); loadServices(); loadHeroSlider(); resetFormService();
+}
+function loadServices(){
+  servicesList.innerHTML=services.map(s=>`<div class="service-card"><img src="${s.gambar}"><h3>${s.nama}</h3></div>`).join('');
+  tabelService.innerHTML=services.map((s,i)=>`<tr><td><img src="${s.gambar}" width="70"></td><td>${s.nama}</td><td><button class="btn-edit" onclick="editService(${i})">Edit</button><button class="btn-del" onclick="hapusService(${i})">Hapus</button></td></tr>`).join('');
+}
+function editService(i){editIndexService=i; namaService.value=services[i].nama; previewService.src=services[i].gambar; previewService.style.display='block'; tempImageService=services[i].gambar; formTitleService.innerText="Edit Service";}
+function hapusService(i){if(confirm('Hapus?')){services.splice(i,1);localStorage.setItem('services',JSON.stringify(services));loadServices();loadHeroSlider();}}
+function resetFormService(){editIndexService=-1; namaService.value=""; gambarUploadService.value=""; previewService.style.display="none"; tempImageService=""; formTitleService.innerText="Tambah Service";}
+
+// ABOUT
+function loadAbout(){
+  aboutTitle1.innerText=about.title1; aboutTitle2.innerText=about.title2; aboutJudul.innerText=about.judul; aboutDeskripsi.innerText=about.deskripsi; aboutImage.src=about.gambar;
+  aboutTitle1Input.value=about.title1; aboutTitle2Input.value=about.title2; aboutJudulInput.value=about.judul; aboutDeskInput.value=about.deskripsi; previewAbout.src=about.gambar; previewAbout.style.display='block'; tempImageAbout=about.gambar;
+}
+function simpanAbout(){
+  about={title1:aboutTitle1Input.value,title2:aboutTitle2Input.value,judul:aboutJudulInput.value,deskripsi:aboutDeskInput.value,gambar:tempImageAbout};
+  localStorage.setItem('about',JSON.stringify(about)); loadAbout(); alert('About diupdate');
+}
+
+// PRICING
+function simpanPricing(){
+  let nama=namaPaket.value.trim(); let harga=hargaPaket.value.trim(); let fitur=fiturPaket.value.split(',');
+  if(!nama||!harga){alert('Lengkapi');return;}
+  if(editIndexPricing>=0) pricing[editIndexPricing]={nama,harga,fitur}; else pricing.push({nama,harga,fitur});
+  localStorage.setItem('pricing',JSON.stringify(pricing)); loadPricing(); resetFormPricing();
+}
+function loadPricing(){
+  pricingList.innerHTML=pricing.map(p=>`<div class="pricing-card"><h3>${p.nama}</h3><div class="price">Rp ${parseInt(p.harga).toLocaleString('id-ID')}</div><p>/Bulan</p><ul>${p.fitur.map(f=>`<li>${f}</li>`).join('')}</ul></div>`).join('');
+  tabelPricing.innerHTML=pricing.map((p,i)=>`<tr><td>${p.nama}</td><td>Rp ${parseInt(p.harga).toLocaleString('id-ID')}</td><td>${p.fitur.join(', ')}</td><td><button class="btn-edit" onclick="editPricing(${i})">Edit</button><button class="btn-del" onclick="hapusPricing(${i})">Hapus</button></td></tr>`).join('');
+}
+function editPricing(i){editIndexPricing=i; namaPaket.value=pricing[i].nama; hargaPaket.value=pricing[i].harga; fiturPaket.value=pricing[i].fitur.join(','); formTitlePricing.innerText="Edit Paket";}
+function hapusPricing(i){if(confirm('Hapus?')){pricing.splice(i,1);localStorage.setItem('pricing',JSON.stringify(pricing));loadPricing();}}
+function resetFormPricing(){editIndexPricing=-1; namaPaket.value=""; hargaPaket.value=""; fiturPaket.value=""; formTitlePricing.innerText="Tambah Paket";}
+
+// NAV
+function showDash(id){document.querySelectorAll('#dashboard > div[id]').forEach(d=>d.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.sidebar-dash button').forEach(b=>b.classList.remove('active'));event.target.classList.add('active');}
+function openLogin(){loginModal.style.display='flex';}
+function login(){if(user.value=='admin'&&pass.value=='admin'){loginModal.style.display='none';navbar.classList.add('hidden');document.querySelectorAll('#landing,#services,#about,#pricing').forEach(s=>s.classList.add('hidden'));dashboard.classList.remove('hidden');}else alert('Login salah');}
+function logout(){location.reload();}
+</script>
+</body>
+</html>
